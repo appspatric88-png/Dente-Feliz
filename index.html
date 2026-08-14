@@ -1,0 +1,639 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+  <title>Dente Feliz</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Titan+One&family=Fredoka:wght@600;700;800&display=swap');
+
+    :root {
+      --purple-dark: #3a1a6e;
+      --purple-main: #6c3fb8;
+      --purple-bg: #d7beff;
+      --purple-light-bg: #f4eeff;
+      --pink: #ff729f;
+      --ease: cubic-bezier(.23, 1, .32, 1);
+    }
+
+    *, *::before, *::after { 
+      box-sizing: border-box; 
+    }
+    
+    html, body {
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+      font-family: 'Fredoka', Arial, sans-serif;
+      background-color: var(--purple-bg);
+    }
+
+    /* TELA PRINCIPAL */
+    .screen {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 12px;
+      transition: transform 0.3s var(--ease), opacity 0.3s var(--ease);
+      background: radial-gradient(circle at 50% 30%, #ebdfff 0%, #caa1ff 100%);
+    }
+
+    #calendarScreen {
+      z-index: 1;
+      opacity: 1;
+      pointer-events: auto;
+      overflow-y: auto;
+    }
+
+    /* DECORAÇÃO DE FUNDO */
+    .bg-decorations {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .app-content {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 420px;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    /* LOGO DENTE FELIZ */
+    .logo-container {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      margin-top: 2px;
+      gap: 8px;
+    }
+
+    .logo-word {
+      display: flex;
+    }
+
+    .logo-letter {
+      font-family: 'Titan One', cursive;
+      font-size: 2.2rem;
+      text-transform: lowercase;
+      line-height: 1;
+      -webkit-text-stroke: 3.5px #2b1054;
+      paint-order: stroke fill;
+      filter: drop-shadow(0 4px 0 rgba(43, 16, 84, 0.3));
+    }
+
+    .l-d1 { color: #ff3b68; }
+    .l-e1 { color: #ffcc00; }
+    .l-n1 { color: #1fb2ff; }
+    .l-t1 { color: #73e600; }
+    .l-e2 { color: #ff8800; }
+
+    .l-f { color: #ff3b68; }
+    .l-e3 { color: #73e600; }
+    .l-l { color: #9d3bff; }
+    .l-i { color: #ffcc00; }
+    .l-z { color: #00d0ff; }
+
+    /* MASCOTE DENTE DE BRAÇOS ABERTOS */
+    .mascot-area {
+      width: 100%;
+      max-width: 240px;
+      height: 115px;
+      margin: -2px 0 -6px 0;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .mascot-svg {
+      width: 100%;
+      height: 100%;
+      filter: drop-shadow(0 6px 8px rgba(58, 26, 110, 0.2));
+    }
+
+    /* CARD DO CALENDÁRIO COM LILÁS BEM FRAQUINHO */
+    .calendar-card {
+      width: 100%;
+      flex: 1;
+      background: var(--purple-light-bg);
+      border: 4px solid var(--purple-dark);
+      border-radius: 20px;
+      padding: 8px;
+      box-shadow: 0 8px 24px rgba(58, 26, 110, 0.25);
+      display: flex;
+      flex-direction: column;
+      margin-bottom: 4px;
+      max-height: 72vh;
+      overflow: hidden;
+    }
+
+    /* MÊS E NAVEGAÇÃO */
+    .calendar-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #ece0ff;
+      border: 3px solid var(--purple-dark);
+      border-radius: 12px;
+      padding: 2px 10px;
+      margin-bottom: 8px;
+      width: 100%;
+    }
+
+    .calendar-toolbar h2 {
+      margin: 0;
+      font-size: 1.2rem;
+      font-weight: 800;
+      color: var(--purple-dark);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .calendar-toolbar button {
+      border: none;
+      background: transparent;
+      color: var(--purple-dark);
+      font-weight: 800;
+      font-size: 1.3rem;
+      cursor: pointer;
+      padding: 0 8px;
+    }
+
+    /* CABEÇALHO DOS DIAS */
+    .week-row {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 3px;
+      background: var(--purple-dark);
+      padding: 5px 0;
+      border-radius: 8px 8px 4px 4px;
+      margin-bottom: 4px;
+      width: 100%;
+    }
+
+    .week-row span {
+      color: #ffffff;
+      text-align: center;
+      font-size: 0.7rem;
+      font-weight: 800;
+      text-transform: uppercase;
+    }
+
+    /* GRADE DOS DIAS CORRIGIDA PARA FICAR DENTRO DA MARGEM */
+    .day-grid {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 3px;
+      flex: 1;
+      width: 100%;
+      align-content: stretch;
+    }
+
+    .day-cell {
+      width: 100%;
+      height: 100%;
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .empty {
+      background: transparent;
+    }
+
+    /* BOTÕES DOS DIAS */
+    .day-button {
+      position: relative;
+      border: 2px solid rgba(58, 26, 110, 0.15);
+      color: #230f42;
+      font-size: 1.15rem;
+      font-weight: 800;
+      font-family: 'Fredoka', Arial, sans-serif;
+      cursor: pointer;
+      transition: transform 0.1s var(--ease);
+      border-radius: 6px;
+      box-shadow: inset 0 -2px 0 rgba(0,0,0,0.1);
+      padding: 0;
+      margin: 0;
+      text-align: center;
+    }
+
+    .day-button:active {
+      transform: scale(0.92);
+    }
+
+    /* Cores Pastéis das Colunas */
+    .day-button.col-0 { background: #ffa8be; } /* Dom - Rosa */
+    .day-button.col-1 { background: #ffe66d; } /* Seg - Amarelo */
+    .day-button.col-2 { background: #8ee0ff; } /* Ter - Azul */
+    .day-button.col-3 { background: #aeed7b; } /* Qua - Verde */
+    .day-button.col-4 { background: #ffbe6b; } /* Qui - Laranja */
+    .day-button.col-5 { background: #d0b8ff; } /* Sex - Roxo */
+    .day-button.col-6 { background: #50e5f2; } /* Sáb - Turquesa */
+
+    .day-button.today {
+      border: 3px solid var(--purple-dark);
+      box-shadow: 0 0 0 2px #fff, inset 0 -2px 0 rgba(0,0,0,0.1);
+    }
+
+    /* ESTRELINHA ROXA AO COMPLETAR */
+    .day-button.completed::before {
+      content: "★";
+      font-size: 1rem;
+      color: var(--purple-dark);
+      position: absolute;
+      top: 0px;
+      right: 2px;
+      line-height: 1;
+      filter: drop-shadow(0 1px 1px rgba(255,255,255,0.9));
+    }
+
+    /* TELA DE ESCOVAÇÕES (SOBREPOSTA) */
+    #routineScreen {
+      z-index: 10;
+      transform: translateY(100%);
+      opacity: 0;
+      pointer-events: none;
+      padding: 12px;
+      background: var(--purple-bg);
+    }
+
+    #routineScreen.active {
+      transform: translateY(0);
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .top-bar {
+      width: 100%;
+      max-width: 420px;
+      display: flex;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    .btn-back {
+      border: 0;
+      border-radius: 12px;
+      padding: 8px 16px;
+      background: linear-gradient(135deg, var(--pink), var(--purple-main));
+      color: #fff;
+      font-weight: 800;
+      font-size: 0.95rem;
+      font-family: 'Fredoka', Arial, sans-serif;
+      cursor: pointer;
+      box-shadow: 0 4px 10px rgba(114, 80, 189, 0.3);
+    }
+
+    .routine-card {
+      width: 100%;
+      max-width: 420px;
+      height: 100%;
+      border: 5px solid #fff;
+      border-radius: 24px;
+      box-shadow: 0 15px 35px rgba(62, 32, 115, 0.25);
+      overflow: hidden;
+      padding: 8px;
+      background: #c9b0f1;
+    }
+
+    .routine-visual {
+      display: grid;
+      grid-template-rows: repeat(3, 1fr);
+      gap: 10px;
+      width: 100%;
+      height: 100%;
+      padding: 10px;
+      border-radius: 18px;
+      background: #b99bef;
+    }
+
+    .moment {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 100%;
+      padding: 10px 14px;
+      border-radius: 14px;
+      color: #30244d;
+    }
+
+    .moment.morning { background: #f676a6; }
+    .moment.meal { background: #9fcf4e; }
+    .moment.night { background: #28a7df; }
+
+    .moment-info h3 {
+      margin: 0;
+      color: #fff;
+      font-size: 0.95rem;
+      line-height: 1.1;
+      text-shadow: 0 1px 0 rgba(0,0,0,0.2);
+    }
+
+    .moment-info small {
+      color: #fff;
+      font-weight: 700;
+      font-size: .7rem;
+      margin-top: 4px;
+      display: block;
+    }
+
+    .tooth-icon {
+      display: grid;
+      place-items: center;
+      width: 48px;
+      height: 48px;
+      border-radius: 40%;
+      background: #fff;
+      font-size: 1.5rem;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+    }
+
+    .routine-button {
+      display: grid;
+      place-items: center;
+      width: 44px;
+      height: 44px;
+      border: 0;
+      background: transparent;
+      cursor: pointer;
+    }
+
+    .check {
+      display: grid;
+      place-items: center;
+      width: 36px;
+      height: 36px;
+      border: 3px solid #241d2e;
+      border-radius: 8px;
+      background: #fff;
+      color: #ef3f55;
+      font-size: 1.2rem;
+      font-weight: 900;
+    }
+
+    .routine-button.checked .check {
+      background: #fff;
+      transform: scale(1.05) rotate(-4deg);
+    }
+
+    @media (min-width: 600px) {
+      .routine-visual {
+        grid-template-columns: repeat(3, 1fr);
+        grid-template-rows: 1fr;
+      }
+      .moment {
+        flex-direction: column;
+        justify-content: space-between;
+        text-align: center;
+        padding: 20px 10px;
+      }
+      .moment-info { align-items: center; text-align: center; }
+      .tooth-icon { width: 66px; height: 66px; font-size: 2rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- TELA PRINCIPAL DO CALENDÁRIO -->
+  <main id="calendarScreen" class="screen">
+    
+    <!-- ELEMENTOS ILUSTRATIVOS DE FUNDO EM SVG -->
+    <svg class="bg-decorations" viewBox="0 0 400 700" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+      <path d="M 40 50 L 43 58 L 51 60 L 45 66 L 47 74 L 40 69 L 33 74 L 35 66 L 29 60 L 37 58 Z" fill="#ffd135" opacity="0.8"/>
+      <path d="M 350 70 L 352 76 L 358 78 L 354 82 L 355 88 L 350 84 L 345 88 L 346 82 L 342 78 L 348 76 Z" fill="#b99bef" opacity="0.8"/>
+      <path d="M 330 180 L 333 188 L 341 190 L 335 196 L 337 204 L 330 199 L 323 204 L 325 196 L 319 190 L 327 188 Z" fill="#ff729f" opacity="0.7"/>
+      <path d="M 50 220 L 52 226 L 58 227 L 54 231 L 55 237 L 50 234 L 45 237 L 46 231 L 42 227 L 48 226 Z" fill="#35b3ff" opacity="0.7"/>
+      <path d="M 10 130 Q 20 120 35 125 Q 45 110 65 120 Q 75 110 90 120 Q 100 130 95 140 Q 80 150 10 145 Z" fill="#ffffff" opacity="0.4"/>
+      <path d="M 310 110 Q 320 100 335 105 Q 345 90 365 100 Q 375 90 390 100 Q 400 110 395 120 Q 380 130 310 125 Z" fill="#ffffff" opacity="0.4"/>
+    </svg>
+
+    <div class="app-content">
+      
+      <!-- LOGO DENTE FELIZ REFORMULADO -->
+      <div class="logo-container">
+        <div class="logo-word">
+          <span class="logo-letter l-d1">d</span>
+          <span class="logo-letter l-e1">e</span>
+          <span class="logo-letter l-n1">n</span>
+          <span class="logo-letter l-t1">t</span>
+          <span class="logo-letter l-e2">e</span>
+        </div>
+        <div class="logo-word">
+          <span class="logo-letter l-f">f</span>
+          <span class="logo-letter l-e3">e</span>
+          <span class="logo-letter l-l">l</span>
+          <span class="logo-letter l-i">i</span>
+          <span class="logo-letter l-z">z</span>
+        </div>
+      </div>
+
+      <!-- MASCOTE: DENTE SORRINDO DE BRAÇOS ABERTOS -->
+      <div class="mascot-area">
+        <svg class="mascot-svg" viewBox="0 0 260 160" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <ellipse cx="130" cy="150" rx="60" ry="8" fill="#3a1a6e" opacity="0.18"/>
+          
+          <path d="M 75 80 Q 45 70 25 60 Q 20 72 32 82 Q 55 92 75 92 Z" fill="#FFFFFF" stroke="#3A1A6E" stroke-width="5" stroke-linejoin="round"/>
+          <circle cx="22" cy="62" r="7" fill="#FFFFFF" stroke="#3A1A6E" stroke-width="4"/>
+          
+          <path d="M 185 80 Q 215 70 235 60 Q 240 72 228 82 Q 205 92 185 92 Z" fill="#FFFFFF" stroke="#3A1A6E" stroke-width="5" stroke-linejoin="round"/>
+          <circle cx="238" cy="62" r="7" fill="#FFFFFF" stroke="#3A1A6E" stroke-width="4"/>
+          
+          <path d="M 235 40 L 241 80" stroke="#FF4081" stroke-width="7" stroke-linecap="round"/>
+          <rect x="228" y="32" width="14" height="12" rx="3" fill="#35B3FF" stroke="#3A1A6E" stroke-width="3"/>
+
+          <path d="M 75 30 C 50 30 35 50 35 85 C 35 120 52 145 78 145 C 98 145 112 132 130 132 C 148 132 162 145 182 145 C 208 145 225 120 225 85 C 225 50 210 30 185 30 C 160 30 145 42 130 42 C 115 42 100 30 75 30 Z" fill="#FFFFFF" stroke="#3A1A6E" stroke-width="6" stroke-linejoin="round"/>
+          
+          <path d="M 50 60 C 48 75 52 95 58 108" stroke="#E2F3FF" stroke-width="5" stroke-linecap="round"/>
+          
+          <ellipse cx="102" cy="72" rx="11" ry="15" fill="#3A1A6E"/>
+          <circle cx="105" cy="67" r="4.5" fill="#FFFFFF"/>
+          <circle cx="99" cy="76" r="2" fill="#FFFFFF"/>
+          
+          <ellipse cx="158" cy="72" rx="11" ry="15" fill="#3A1A6E"/>
+          <circle cx="161" cy="67" r="4.5" fill="#FFFFFF"/>
+          <circle cx="155" cy="76" r="2" fill="#FFFFFF"/>
+          
+          <ellipse cx="86" cy="88" rx="8" ry="5" fill="#FF88A5"/>
+          <ellipse cx="174" cy="88" rx="8" ry="5" fill="#FF88A5"/>
+          
+          <path d="M 106 88 Q 130 115 154 88 C 158 98 148 112 130 112 C 112 112 102 98 106 88 Z" fill="#FF3B68" stroke="#3A1A6E" stroke-width="4" stroke-linejoin="round"/>
+          <path d="M 112 90 Q 130 98 148 90" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round" fill="none"/>
+        </svg>
+      </div>
+
+      <!-- CALENDÁRIO INTERATIVO -->
+      <section class="calendar-card" aria-label="Calendário de escovação">
+        <div class="calendar-toolbar">
+          <button type="button" onclick="mudarMes(-1)" aria-label="Mês anterior">‹</button>
+          <h2 id="monthTitle">AGOSTO 2026</h2>
+          <button type="button" onclick="mudarMes(1)" aria-label="Próximo mês">›</button>
+        </div>
+        
+        <div class="week-row" aria-hidden="true">
+          <span>DOM</span><span>SEG</span><span>TER</span><span>QUA</span><span>QUI</span><span>SEX</span><span>SÁB</span>
+        </div>
+        
+        <div id="calendarGrid" class="day-grid"></div>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- TELA DE ESCOVAÇÕES (MARCAÇÕES) -->
+  <main id="routineScreen" class="screen">
+    <div class="top-bar">
+      <button type="button" class="btn-back" onclick="fecharCard()">
+        ◄ Voltar
+      </button>
+    </div>
+    
+    <section class="routine-card" aria-label="Card de marcações de escovação">
+      <div class="routine-visual" aria-label="Três momentos de escovação">
+        
+        <article class="moment morning">
+          <div class="moment-info">
+            <h3>escovação da manhã</h3>
+            <small>comece o dia sorrindo</small>
+          </div>
+          <div class="tooth-icon" aria-hidden="true">☀️</div>
+          <button class="routine-button" type="button" data-routine="morning" onclick="alternarEscovacao('morning')" aria-label="Marcar escovação da manhã">
+            <span class="check"></span>
+          </button>
+        </article>
+
+        <article class="moment meal">
+          <div class="moment-info">
+            <h3>escovação após refeição</h3>
+            <small>depois de comer</small>
+          </div>
+          <div class="tooth-icon" aria-hidden="true">🍎</div>
+          <button class="routine-button" type="button" data-routine="meal" onclick="alternarEscovacao('meal')" aria-label="Marcar escovação após refeição">
+            <span class="check"></span>
+          </button>
+        </article>
+
+        <article class="moment night">
+          <div class="moment-info">
+            <h3>escovação da noite</h3>
+            <small>antes de sonhar</small>
+          </div>
+          <div class="tooth-icon" aria-hidden="true">🌙</div>
+          <button class="routine-button" type="button" data-routine="night" onclick="alternarEscovacao('night')" aria-label="Marcar escovação da noite">
+            <span class="check"></span>
+          </button>
+        </article>
+
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const ROTINA_STORAGE = 'dente-feliz-escovacoes';
+    const hoje = new Date(2026, 7, 14); 
+    let mesVisivel = new Date(hoje.getFullYear(), hoje.getMonth(), 1);
+    let dataSelecionada = new Date(hoje);
+
+    function chaveData(data) {
+      return data.toISOString().slice(0, 10);
+    }
+
+    function lerMarcacoes() {
+      try { return JSON.parse(localStorage.getItem(ROTINA_STORAGE) || '{}'); }
+      catch { return {}; }
+    }
+
+    function desenharCalendario() {
+      const grid = document.getElementById('calendarGrid');
+      const titulo = document.getElementById('monthTitle');
+      const nomes = ['JANEIRO', 'FEVEREIRO', 'MARÇO', 'ABRIL', 'MAIO', 'JUNHO', 'JULHO', 'AGOSTO', 'SETEMBRO', 'OUTUBRO', 'NOVEMBRO', 'DEZEMBRO'];
+      
+      titulo.textContent = `${nomes[mesVisivel.getMonth()]} ${mesVisivel.getFullYear()}`;
+      grid.innerHTML = '';
+      
+      const primeiroDia = new Date(mesVisivel.getFullYear(), mesVisivel.getMonth(), 1).getDay();
+      const totalDias = new Date(mesVisivel.getFullYear(), mesVisivel.getMonth() + 1, 0).getDate();
+      const todasMarcacoes = lerMarcacoes();
+
+      for (let index = 0; index < Math.ceil((primeiroDia + totalDias) / 7) * 7; index++) {
+        const dia = index - primeiroDia + 1;
+        const coluna = index % 7;
+
+        if (dia < 1 || dia > totalDias) {
+          const vazio = document.createElement('div');
+          vazio.className = 'day-cell empty';
+          grid.appendChild(vazio);
+          continue;
+        }
+
+        const data = new Date(mesVisivel.getFullYear(), mesVisivel.getMonth(), dia);
+        const chave = chaveData(data);
+        const marcacoesDia = todasMarcacoes[chave] || {};
+        
+        const completouTudo = marcacoesDia.morning && marcacoesDia.meal && marcacoesDia.night;
+
+        const botao = document.createElement('button');
+        botao.type = 'button';
+        botao.className = `day-cell day-button col-${coluna} ${chave === chaveData(hoje) ? 'today' : ''} ${completouTudo ? 'completed' : ''}`;
+        botao.textContent = dia;
+        botao.onclick = () => abrirCard(data);
+        grid.appendChild(botao);
+      }
+    }
+
+    function mudarMes(diferenca) {
+      mesVisivel = new Date(mesVisivel.getFullYear(), mesVisivel.getMonth() + diferenca, 1);
+      desenharCalendario();
+    }
+
+    function abrirCard(data) {
+      dataSelecionada = data;
+      atualizarMarcacoes();
+      document.getElementById('routineScreen').classList.add('active');
+    }
+
+    function fecharCard() {
+      document.getElementById('routineScreen').classList.remove('active');
+      desenharCalendario();
+    }
+
+    function alternarEscovacao(tipo) {
+      const todos = lerMarcacoes();
+      const chave = chaveData(dataSelecionada);
+      todos[chave] = { ...(todos[chave] || {}), [tipo]: !todos[chave]?.[tipo] };
+      localStorage.setItem(ROTINA_STORAGE, JSON.stringify(todos));
+      atualizarMarcacoes();
+    }
+
+    function atualizarMarcacoes() {
+      const marcacoes = lerMarcacoes()[chaveData(dataSelecionada)] || {};
+      document.querySelectorAll('.routine-button').forEach((botao) => {
+        const marcado = Boolean(marcacoes[botao.dataset.routine]);
+        botao.classList.toggle('checked', marcado);
+        botao.querySelector('.check').textContent = marcado ? '✓' : '';
+      });
+    }
+
+    desenharCalendario();
+  </script>
+</body>
+</html>
